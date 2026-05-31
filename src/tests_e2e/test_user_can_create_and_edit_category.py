@@ -3,11 +3,6 @@ from rest_framework.test import APIClient
 from src.config import DEFAULT_PAGINATION_SIZE
 
 
-@pytest.fixture
-def api_client() -> APIClient:
-    return APIClient()
-
-
 @pytest.mark.django_db
 class TestCreateAndEditCategory:
     def test_user_can_create_and_edit_category(self, api_client: APIClient) -> None:

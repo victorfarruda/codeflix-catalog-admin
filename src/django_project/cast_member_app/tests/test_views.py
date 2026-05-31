@@ -37,12 +37,13 @@ class TestListAPI:
         actor: CastMember,
         director: CastMember,
         cast_member_repository: DjangoORMCastMemberRepository,
+        api_client: APIClient
     ) -> None:
         cast_member_repository.save(actor)
         cast_member_repository.save(director)
 
         url = "/api/cast_members/"
-        response = APIClient().get(url)
+        response = api_client.get(url)
 
         expected_data = {
             "data": [
@@ -68,13 +69,14 @@ class TestCreateAPI:
     def test_when_request_data_is_valid_then_create_cast_member(
         self,
         cast_member_repository: DjangoORMCastMemberRepository,
+        api_client: APIClient
     ) -> None:
         url = reverse("cast_member-list")
         data = {
             "name": "John Doe",
             "type": "ACTOR",
         }
-        response = APIClient().post(url, data=data)
+        response = api_client.post(url, data=data)
 
         assert response.status_code == status.HTTP_201_CREATED
         assert response.data["id"]
@@ -86,13 +88,13 @@ class TestCreateAPI:
             type=CastMemberType.ACTOR,
         )
 
-    def test_when_request_data_is_invalid_then_return_400(self) -> None:
+    def test_when_request_data_is_invalid_then_return_400(self, api_client: APIClient) -> None:
         url = reverse("cast_member-list")
         data = {
             "name": "",
             "type": "",
         }
-        response = APIClient().post(url, data=data)
+        response = api_client.post(url, data=data)
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert response.data == {
@@ -107,6 +109,7 @@ class TestUpdateAPI:
         self,
         actor: CastMember,
         cast_member_repository: DjangoORMCastMemberRepository,
+        api_client: APIClient
     ) -> None:
         cast_member_repository.save(actor)
 
@@ -115,7 +118,7 @@ class TestUpdateAPI:
             "name": "Another Actor",
             "type": "DIRECTOR",
         }
-        response = APIClient().put(url, data=data)
+        response = api_client.put(url, data=data)
 
         assert response.status_code == status.HTTP_204_NO_CONTENT
         assert not response.data
@@ -123,12 +126,12 @@ class TestUpdateAPI:
         assert updated_cast_member.name == "Another Actor"
         assert updated_cast_member.type == CastMemberType.DIRECTOR
 
-    def test_when_request_data_is_invalid_then_return_400(self) -> None:
+    def test_when_request_data_is_invalid_then_return_400(self, api_client: APIClient) -> None:
         url = reverse("cast_member-detail", kwargs={"pk": "invalid-uuid"})
         data = {
             "name": "",
         }
-        response = APIClient().put(url, data=data)
+        response = api_client.put(url, data=data)
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert response.data == {
@@ -138,30 +141,30 @@ class TestUpdateAPI:
         }
 
     def test_when_cast_member_with_id_does_not_exist_then_return_404(
-        self,
+        self, api_client: APIClient
     ) -> None:
         url = reverse("cast_member-detail", kwargs={"pk": uuid4()})
         data = {
             "name": "Not Actor",
             "type": "DIRECTOR",
         }
-        response = APIClient().put(url, data=data)
+        response = api_client.put(url, data=data)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
 
 
 @pytest.mark.django_db
 class TestDeleteAPI:
-    def test_when_cast_member_pk_is_invalid_then_return_400(self) -> None:
+    def test_when_cast_member_pk_is_invalid_then_return_400(self, api_client: APIClient) -> None:
         url = reverse("cast_member-detail", kwargs={"pk": "invalid-uuid"})
-        response = APIClient().delete(url)
+        response = api_client.delete(url)
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert response.data == {"id": ["Must be a valid UUID."]}
 
-    def test_when_cast_member_not_found_then_return_404(self) -> None:
+    def test_when_cast_member_not_found_then_return_404(self, api_client: APIClient) -> None:
         url = reverse("cast_member-detail", kwargs={"pk": uuid4()})
-        response = APIClient().delete(url)
+        response = api_client.delete(url)
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
 
@@ -169,11 +172,12 @@ class TestDeleteAPI:
         self,
         actor: CastMember,
         cast_member_repository: DjangoORMCastMemberRepository,
+        api_client: APIClient
     ) -> None:
         cast_member_repository.save(actor)
 
         url = reverse("cast_member-detail", kwargs={"pk": actor.id})
-        response = APIClient().delete(url)
+        response = api_client.delete(url)
 
         assert response.status_code == status.HTTP_204_NO_CONTENT
         assert not response.data

@@ -7,11 +7,6 @@ from src.core.video.infra.video_converted_rabbitmq_consumer import VideoConverte
 from src.django_project.video_app.repository import DjangoORMVideoRepository
 
 
-@pytest.fixture
-def api_client() -> APIClient:
-    return APIClient()
-
-
 @pytest.mark.django_db
 class TestUploadVideo:
     def test_user_can_upload_a_video(self, api_client: APIClient) -> None:
