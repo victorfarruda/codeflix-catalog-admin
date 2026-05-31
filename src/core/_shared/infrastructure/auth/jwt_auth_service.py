@@ -1,3 +1,4 @@
+import dotenv
 import jwt
 import os
 

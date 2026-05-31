@@ -12,11 +12,14 @@ from src.core.video.application.use_cases.upload_video import UploadVideo
 from src.django_project.cast_member_app.repository import DjangoORMCastMemberRepository
 from src.django_project.category_app.repository import DjangoORMCategoryRepository
 from src.django_project.genre_app.repository import DjangoORMGenreRepository
+from src.django_project.permissions import IsAdmin, IsAuthenticated
 from src.django_project.video_app.repository import DjangoORMVideoRepository
 from src.django_project.video_app.serializers import CreateVideoInputSerializer, CreateVideoOutputSerializer
 from rest_framework.status import HTTP_201_CREATED, HTTP_204_NO_CONTENT, HTTP_404_NOT_FOUND, HTTP_200_OK
 
 class VideoViewSet(viewsets.ViewSet):
+    permission_classes = [IsAuthenticated & IsAdmin]
+    
     def list(self, request: Request) -> Response:
         raise NotImplementedError
 
